@@ -7,7 +7,7 @@ A CLI tool that generates and narrates lucid dreaming stories from Reddit or AI,
 - 📖 Fetch real lucid dreaming stories from r/LucidDreaming
 - 🤖 Generate AI-powered lucid dreaming stories using Google Gemini
 - 🎙️ Convert stories to high-quality audio using ElevenLabs TTS
-- ☁️ Automatically sync MP3 files to iCloud Drive
+- 💾 Automatically save MP3 files to Downloads folder
 - 🎧 Long-form content perfect for sleep listening
 
 ## Setup
@@ -29,12 +29,6 @@ A CLI tool that generates and narrates lucid dreaming stories from Reddit or AI,
    - **Reddit API**: Create an app at https://www.reddit.com/prefs/apps
    - **Google Gemini API**: Get key at https://aistudio.google.com/apikey
    - **ElevenLabs API**: Sign up at https://elevenlabs.io
-
-3. **Set iCloud path (optional):**
-
-   Default: `~/Library/Mobile Documents/com~apple~CloudDocs/LucidDreaming`
-
-   Customize in `.env` if needed.
 
 ## Usage
 
