@@ -1,0 +1,30 @@
+{
+  "name": "lucid-dreamer",
+  "version": "1.0.0",
+  "description": "CLI tool for generating and narrating lucid dreaming stories",
+  "module": "index.tsx",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "lucid-dreamer": "./index.tsx"
+  },
+  "scripts": {
+    "start": "bun run index.tsx",
+    "dev": "bun run --watch index.tsx"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^2.0.17",
+    "ai": "^5.0.59",
+    "dotenv": "^17.2.3",
+    "elevenlabs": "^1.59.0",
+    "ink": "^6.3.1",
+    "ink-spinner": "^5.0.0",
+    "react": "^19.1.1"
+  }
+}
