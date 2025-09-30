@@ -66,12 +66,12 @@ The tool will:
 
 ```
 lucid-dreamer/
-├── index.ts              # Entry point
+├── index.tsx             # Entry point
 ├── src/
 │   ├── App.tsx           # Ink UI component
 │   ├── reddit.ts         # Reddit API integration
 │   ├── ai-generator.ts   # AI story generation
-│   └── tts.ts            # ElevenLabs TTS & iCloud sync
+│   └── tts.ts            # ElevenLabs TTS & file management
 ├── .env.example          # Environment variables template
 └── package.json
 ```
@@ -89,7 +89,7 @@ lucid-dreamer/
 - Optimized for immersive, first-person narratives
 
 ### ElevenLabs
-- Default voice: George (calm, narrative)
+- Random voice selection from 10 official premade voices
 - Model: `eleven_multilingual_v2`
 - Outputs MP3 format
 
