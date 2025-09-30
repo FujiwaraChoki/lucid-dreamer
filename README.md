@@ -52,8 +52,8 @@ Once launched, choose:
 
 The tool will:
 1. Fetch/generate the story
-2. Convert it to speech using ElevenLabs
-3. Save the MP3 to your iCloud Drive
+2. Convert it to speech using ElevenLabs (with a randomly selected voice)
+3. Save the MP3 to your Downloads folder (`~/Downloads/LucidDreaming/`)
 4. Display the file path
 
 ### Controls
