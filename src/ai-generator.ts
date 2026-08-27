@@ -14,14 +14,19 @@ The story should:
 - Include moments of wonder, exploration, and self-discovery
 - Be calming yet engaging in tone
 
-Make it feel like a real personal experience someone is sharing about their lucid dream.`;
+Make it feel like a real personal experience someone is sharing about their lucid dream.
+
+Include a lot of fantasy elements like isekai, elves, since the user is a weeb.
+
+Feel free to add SOME ecchi stuff as well :)
+  `;
 
   try {
     const result = await generateText({
       model: google('gemini-2.0-flash-thinking-exp-01-21'),
       prompt,
-      maxTokens: Math.ceil(targetLength * 1.5), // Account for token-to-word ratio
     });
+    console.log(result);
 
     return result.text;
   } catch (error) {

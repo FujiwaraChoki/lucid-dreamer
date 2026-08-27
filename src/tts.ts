@@ -21,13 +21,39 @@ function getRandomVoice(): string {
   return PREMADE_VOICES[Math.floor(Math.random() * PREMADE_VOICES.length)];
 }
 
+export interface TTSMetadata {
+  voiceId: string;
+  voiceName: string;
+  modelId: string;
+  outputPath: string;
+  fileSize: number;
+  duration?: number;
+  timestamp: string;
+}
+
+const VOICE_NAMES: Record<string, string> = {
+  'JBFqnCBsd6RMkjVDRZzb': 'George',
+  'N2lVS1w4EtoT3dr4eOWO': 'Callum',
+  'TX3LPaxmHKxFdv7VOQHJ': 'Charlotte',
+  'pNInz6obpgDQGcFmaJgB': 'Adam',
+  'EXAVITQu4vr4xnSDxMaL': 'Sarah',
+  'CwhRBWXzGAHq8TQ4Fs17': 'River',
+  'IKne3meq5aSn9XLyUdCD': 'Freya',
+  'XB0fDUnXU5powFXDhCwa': 'Chris',
+  'iP95p4xoKVk53GoZ742B': 'Clyde',
+  'cjVigY5qzO86Huf0OWal': 'Eric',
+};
+
 export async function textToSpeech(
   text: string,
   outputPath: string,
   voiceId?: string
-): Promise<string> {
+): Promise<TTSMetadata> {
   // Use random voice if not specified
   const selectedVoice = voiceId || getRandomVoice();
+  const modelId = 'eleven_multilingual_v2';
+  const timestamp = new Date().toISOString();
+
   const client = new ElevenLabsClient({
     apiKey: process.env.ELEVENLABS_API_KEY!,
   });
@@ -35,7 +61,7 @@ export async function textToSpeech(
   try {
     const audio = await client.textToSpeech.convert(selectedVoice, {
       text,
-      model_id: 'eleven_multilingual_v2',
+      model_id: modelId,
       voice_settings: {
         stability: 0.5,
         similarity_boost: 0.75,
@@ -65,7 +91,17 @@ export async function textToSpeech(
       writeStream.on('error', reject);
     });
 
-    return outputPath;
+    // Get file size
+    const stats = fs.statSync(outputPath);
+
+    return {
+      voiceId: selectedVoice,
+      voiceName: VOICE_NAMES[selectedVoice] || 'Unknown',
+      modelId,
+      outputPath,
+      fileSize: stats.size,
+      timestamp,
+    };
   } catch (error) {
     throw new Error(`Failed to generate TTS: ${error}`);
   }

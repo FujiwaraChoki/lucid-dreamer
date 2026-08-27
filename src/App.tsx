@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Text, Newline, useInput } from 'ink';
 import Spinner from 'ink-spinner';
+import type { TTSMetadata } from './tts';
 
 type AppState = 'menu' | 'reddit' | 'ai' | 'processing' | 'complete' | 'error';
 
@@ -13,6 +14,9 @@ export default function App({ onExit }: AppProps) {
   const [status, setStatus] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [outputPath, setOutputPath] = useState<string>('');
+  const [storyTitle, setStoryTitle] = useState<string>('');
+  const [storyText, setStoryText] = useState<string>('');
+  const [metadata, setMetadata] = useState<TTSMetadata | null>(null);
 
   useInput((input, key) => {
     if (key.escape || input === 'q') {
@@ -32,6 +36,9 @@ export default function App({ onExit }: AppProps) {
         setStatus('');
         setError('');
         setOutputPath('');
+        setStoryTitle('');
+        setStoryText('');
+        setMetadata(null);
       }
     }
   });
@@ -58,6 +65,8 @@ export default function App({ onExit }: AppProps) {
 
       // Pick a random story
       const story = stories[Math.floor(Math.random() * stories.length)];
+      setStoryTitle(story.title);
+      setStoryText(story.text);
       setStatus(`Selected: "${story.title}"`);
 
       await generateAudio(story.title, story.text);
@@ -73,12 +82,14 @@ export default function App({ onExit }: AppProps) {
 
     try {
       const { generateLucidDreamingStory } = await import('./ai-generator');
-      const storyText = await generateLucidDreamingStory(3000);
-
-      setStatus('Story generated successfully');
+      const generatedStory = await generateLucidDreamingStory(3000);
 
       const title = 'AI Generated Lucid Dream';
-      await generateAudio(title, storyText);
+      setStoryTitle(title);
+      setStoryText(generatedStory);
+      setStatus('Story generated successfully');
+
+      await generateAudio(title, generatedStory);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
       setState('error');
@@ -94,12 +105,13 @@ export default function App({ onExit }: AppProps) {
       const filename = `${title.substring(0, 50).replace(/[^a-z0-9]/gi, '_')}_${timestamp}.mp3`;
       const tempPath = `/tmp/${filename}`;
 
-      await textToSpeech(text, tempPath);
+      const ttsMetadata = await textToSpeech(text, tempPath);
 
       setStatus('Moving to Downloads...');
       const finalPath = await moveToDownloads(tempPath, filename);
 
       setOutputPath(finalPath);
+      setMetadata({ ...ttsMetadata, outputPath: finalPath });
       setStatus('Complete!');
       setState('complete');
     } catch (err) {
@@ -137,6 +149,20 @@ export default function App({ onExit }: AppProps) {
             <Spinner type="dots" /> {status}
           </Text>
         </Box>
+        {storyTitle && (
+          <>
+            <Newline />
+            <Text bold color="magenta">📖 {storyTitle}</Text>
+            <Newline />
+            <Box borderStyle="round" borderColor="gray" paddingX={1} flexDirection="column">
+              <Text dimColor>
+                {storyText.length > 500
+                  ? storyText.substring(0, 500) + '...'
+                  : storyText}
+              </Text>
+            </Box>
+          </>
+        )}
       </Box>
     );
   }
@@ -150,6 +176,43 @@ export default function App({ onExit }: AppProps) {
         <Newline />
         <Text color="green">✓ {status}</Text>
         <Newline />
+
+        {storyTitle && (
+          <>
+            <Text bold color="magenta">📖 Story: {storyTitle}</Text>
+            <Newline />
+            <Box borderStyle="round" borderColor="gray" paddingX={1} flexDirection="column">
+              <Text dimColor>
+                {storyText.length > 300
+                  ? storyText.substring(0, 300) + '...'
+                  : storyText}
+              </Text>
+            </Box>
+            <Newline />
+          </>
+        )}
+
+        {metadata && (
+          <>
+            <Text bold color="cyan">🎙️  Audio Details</Text>
+            <Box flexDirection="column" paddingLeft={2}>
+              <Text>
+                <Text color="gray">Voice:</Text> <Text color="green">{metadata.voiceName}</Text>
+              </Text>
+              <Text>
+                <Text color="gray">Model:</Text> <Text color="green">{metadata.modelId}</Text>
+              </Text>
+              <Text>
+                <Text color="gray">File Size:</Text> <Text color="green">{(metadata.fileSize / 1024 / 1024).toFixed(2)} MB</Text>
+              </Text>
+              <Text>
+                <Text color="gray">Generated:</Text> <Text color="green">{new Date(metadata.timestamp).toLocaleString()}</Text>
+              </Text>
+            </Box>
+            <Newline />
+          </>
+        )}
+
         <Text>Audio file saved to:</Text>
         <Text color="blue">{outputPath}</Text>
         <Newline />
